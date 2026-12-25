@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.16)
+project(gpt2_inference LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_executable(gpt2 src/main.cpp)
+target_include_directories(gpt2 PRIVATE include)
+target_compile_options(gpt2 PRIVATE -Wall -Wextra)
+
+enable_testing()
+add_executable(test_tensor tests/test_tensor.cpp)
+target_include_directories(test_tensor PRIVATE include)
+target_compile_options(test_tensor PRIVATE -Wall -Wextra)
+add_test(NAME tensor COMMAND test_tensor)
