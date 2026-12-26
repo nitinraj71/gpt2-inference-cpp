@@ -5,6 +5,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include "tensor.h"
+
 struct LoadedTensor {
     std::vector<std::uint32_t> shape;
     std::vector<float> data;
@@ -35,3 +37,6 @@ std::vector<TensorSpec> gpt2_124m_specs();
 
 // Load and validate a GPT-2 124M weights file.
 WeightMap load_gpt2_weights(const std::string& path, WeightFileStats* stats = nullptr);
+
+// Convert a 1D (N) or 2D (R, C) LoadedTensor into a 2D Tensor ((1, N) or (R, C)).
+Tensor as_tensor(const LoadedTensor& lt);

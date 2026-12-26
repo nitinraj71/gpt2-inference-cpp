@@ -185,3 +185,17 @@ WeightMap load_gpt2_weights(const std::string& path, WeightFileStats* stats) {
     validate_weights(weights, gpt2_124m_specs());
     return weights;
 }
+
+Tensor as_tensor(const LoadedTensor& lt) {
+    if (lt.shape.size() == 1) {
+        Tensor t(1, lt.shape[0]);
+        t.data = lt.data;
+        return t;
+    }
+    if (lt.shape.size() == 2) {
+        Tensor t(lt.shape[0], lt.shape[1]);
+        t.data = lt.data;
+        return t;
+    }
+    throw std::invalid_argument("as_tensor: only 1D and 2D tensors are supported");
+}
