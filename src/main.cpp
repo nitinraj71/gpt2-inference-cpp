@@ -1,24 +1,28 @@
+#include <iomanip>
 #include <iostream>
+#include <stdexcept>
+#include <string>
 
-#include "tensor.h"
+#include "weights.h"
 
-int main() {
-    Tensor a(2, 3);
-    a.data = {1, 2, 3,
-              4, 5, 6};
+int main(int argc, char** argv) {
+    const std::string weights_path = argc > 1 ? argv[1] : "weights/gpt2.bin";
 
-    Tensor b(3, 2);
-    b.data = {7, 8,
-              9, 10,
-              11, 12};
+    try {
+        WeightFileStats stats;
+        load_gpt2_weights(weights_path, &stats);
 
-    const Tensor c = matmul(a, b);
-
-    for (std::size_t i = 0; i < c.rows; ++i) {
-        for (std::size_t j = 0; j < c.cols; ++j) {
-            std::cout << c.at(i, j) << ' ';
-        }
-        std::cout << '\n';
+        const double size_mb = static_cast<double>(stats.file_size_bytes) / (1024.0 * 1024.0);
+        std::cout << "Loaded GPT-2 weights from " << weights_path << '\n'
+                  << "  tensors:    " << stats.tensor_count << '\n'
+                  << "  parameters: " << stats.param_count << '\n'
+                  << std::fixed << std::setprecision(2)
+                  << "  file size:  " << stats.file_size_bytes << " bytes (" << size_mb << " MB)\n"
+                  << "  load time:  " << stats.load_time_ms << " ms\n";
+    } catch (const std::exception& ex) {
+        std::cerr << "Error: " << ex.what() << '\n';
+        return 1;
     }
+
     return 0;
 }
